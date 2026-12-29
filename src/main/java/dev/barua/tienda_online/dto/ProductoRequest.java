@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 public record ProductoRequest (
         @NotBlank String nombre,
-        @NotBlank String descripcion,
+        String descripcion,
         String imagen,
         @NotNull Long categoriaId
 ){
