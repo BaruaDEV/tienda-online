@@ -1,8 +1,5 @@
 package dev.barua.tienda_online.entity;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import jakarta.persistence.*;
 import lombok.experimental.SuperBuilder;
 import lombok.NoArgsConstructor;
