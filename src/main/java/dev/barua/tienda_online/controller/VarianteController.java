@@ -1,9 +1,10 @@
 package dev.barua.tienda_online.controller;
 
-import dev.barua.tienda_online.entity.Categoria;
+import dev.barua.tienda_online.dto.VarianteRequest;
 import dev.barua.tienda_online.entity.Producto;
 import dev.barua.tienda_online.entity.Variante;
 import dev.barua.tienda_online.repository.ProductoRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -24,11 +25,16 @@ public class VarianteController {
 
 
     @PostMapping
-    public Variante save(@PathVariable Long productoId, @RequestBody Variante variante){
+    public Variante save(@PathVariable Long productoId, @Valid @RequestBody VarianteRequest request){
         Producto producto = productoRepository.findById(productoId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Producto no encontrado"));
-        variante.setProducto(producto);
+        Variante variante = Variante.builder()
+                .nombre(request.nombre())
+                .precio(request.precio())
+                .stock(request.stock())
+                .producto(producto)
+                .build();
         return varianteRepository.save(variante);
     }
 
