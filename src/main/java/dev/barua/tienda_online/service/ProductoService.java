@@ -3,7 +3,6 @@ package dev.barua.tienda_online.service;
 import dev.barua.tienda_online.dto.ProductoRequest;
 import dev.barua.tienda_online.entity.Categoria;
 import dev.barua.tienda_online.entity.Producto;
-import dev.barua.tienda_online.repository.CategoriaRepository;
 import dev.barua.tienda_online.repository.ProductoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,7 +17,7 @@ import java.util.List;
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
-    private final CategoriaRepository categoriaRepository;
+    private final CategoriaService categoriaService;
 
     public List<Producto> listar(){
         return productoRepository.findByEliminadoFalse();
@@ -30,15 +29,9 @@ public class ProductoService {
                         HttpStatus.NOT_FOUND, "Producto no encontrado"));
     }
 
-
-    private Categoria buscarCategoria(Long id){
-        return categoriaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Categoria no encontrada"));
-    }
-
+    // Metodo: crear producto. Lo manda al controller
     public Producto crear(ProductoRequest request){
-        Categoria categoria = buscarCategoria(request.categoriaId());
+        Categoria categoria = categoriaService.buscarPorId(request.categoriaId());
         Producto producto = Producto.builder()
                 .nombre(request.nombre())
                 .descripcion(request.descripcion())
@@ -48,9 +41,10 @@ public class ProductoService {
         return productoRepository.save(producto);
     }
 
+    // Metodo: actualizar producto. Lo manda al controller
     public Producto actualizar(Long id, ProductoRequest request){
         Producto producto = buscarPorId(id);
-        Categoria categoria = buscarCategoria(request.categoriaId());
+        Categoria categoria = categoriaService.buscarPorId(request.categoriaId());
 
         producto.setNombre(request.nombre());
         producto.setDescripcion(request.descripcion());
@@ -59,6 +53,7 @@ public class ProductoService {
         return productoRepository.save(producto);
     }
 
+    // Metodo: eliminar producto. Lo manda al controller
     public void eliminar(Long id){
         Producto producto = buscarPorId(id);
         producto.setEliminado(true);
