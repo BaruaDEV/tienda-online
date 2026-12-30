@@ -4,9 +4,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record ProductoRequest (
-        @NotBlank String nombre,
+        @NotBlank (message = "El nombre es obligatorio") String nombre,
         String descripcion,
         String imagen,
-        @NotNull Long categoriaId
+        @NotNull (message = "La categoria es obligatoria") Long categoriaId
 ){
 }

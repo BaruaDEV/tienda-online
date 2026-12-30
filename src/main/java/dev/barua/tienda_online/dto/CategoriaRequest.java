@@ -3,7 +3,7 @@ package dev.barua.tienda_online.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public record CategoriaRequest(
-        @NotBlank String nombre,
+        @NotBlank (message = "El nombre es obligatorio") String nombre,
         String descripcion
 ) {
 }
