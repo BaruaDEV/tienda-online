@@ -61,7 +61,7 @@ public class VarianteController {
     public void delete(@PathVariable Long id, @PathVariable Long productoId){
         Variante variante = varianteRepository.findByIdAndProductoIdAndEliminadoFalse(id, productoId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Producto no encontrado"));
+                        HttpStatus.NOT_FOUND, "Variante no encontrado"));
         variante.setEliminado(true);
         varianteRepository.save(variante);
     }
