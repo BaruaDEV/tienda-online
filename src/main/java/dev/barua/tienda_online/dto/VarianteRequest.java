@@ -12,11 +12,11 @@ public record VarianteRequest(
         String nombre,
 
         @NotNull (message = "El precio es obligatorio")
-        @Positive (message = "El número debe ser mayor a 0")
+        @Positive (message = "El precio debe ser mayor a 0")
         BigDecimal precio,
 
         @NotNull (message = "El stock es obligatorio")
-        @PositiveOrZero (message = "El número debe ser mayor o igual a 0")
+        @PositiveOrZero (message = "El stock debe ser mayor o igual a 0")
         Integer stock
 ) {
 
