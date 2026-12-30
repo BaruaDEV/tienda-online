@@ -1,15 +1,12 @@
 package dev.barua.tienda_online.controller;
 
 import dev.barua.tienda_online.dto.VarianteRequest;
-import dev.barua.tienda_online.entity.Producto;
 import dev.barua.tienda_online.entity.Variante;
-import dev.barua.tienda_online.repository.ProductoRepository;
+import dev.barua.tienda_online.service.VarianteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import dev.barua.tienda_online.repository.VarianteRepository;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -19,51 +16,30 @@ import java.util.List;
 
 public class VarianteController {
 
-    private final VarianteRepository varianteRepository;
-    private final ProductoRepository productoRepository;
+    private final VarianteService varianteService;
 
-    // Crear: categorias, productos (VARIANTES).
+    // Crear: productos (VARIANTES). Llama al metodo en service
     @PostMapping
     public Variante save(@PathVariable Long productoId, @Valid @RequestBody VarianteRequest request){
-        Producto producto = productoRepository.findByIdAndEliminadoFalse(productoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Producto no encontrado"));
-        Variante variante = Variante.builder()
-                .nombre(request.nombre())
-                .precio(request.precio())
-                .stock(request.stock())
-                .producto(producto)
-                .build();
-        return varianteRepository.save(variante);
+        return varianteService.crear(productoId, request);
     }
 
-    //  Traer, mostrar: categotias, productos (VARIANTES).
+    //  Traer, mostrar: productos (VARIANTES).
     @GetMapping
     public List<Variante> findByProducto(@PathVariable Long productoId){
-        return varianteRepository.findByProductoIdAndEliminadoFalse(productoId);
+        return varianteService.listar(productoId);
     }
 
-    // Modificar: categorias, productos (VARIANTES).
+    // Modificar: productos (VARIANTES). Llama al metodo en service
     @PutMapping("/{id}")
-    public Variante update(@PathVariable Long id,@PathVariable Long productoId, @Valid @RequestBody VarianteRequest request){
-        Variante variante = varianteRepository.findByIdAndProductoIdAndEliminadoFalse(id,productoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Variante no encontrado"));
-        variante.setNombre(request.nombre());
-        variante.setPrecio(request.precio());
-        variante.setStock(request.stock());
-        return varianteRepository.save(variante);
+    public Variante update(@PathVariable Long productoId,@PathVariable Long id, @Valid @RequestBody VarianteRequest request){
+       return  varianteService.actualizar(productoId, id, request);
     }
 
-    // Baja lógica: elimina un producto, categoria (VARIANTES).
+    // Baja lógica: elimina un producto (VARIANTES). Llama al metodo en service
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id, @PathVariable Long productoId){
-        Variante variante = varianteRepository.findByIdAndProductoIdAndEliminadoFalse(id, productoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Variante no encontrado"));
-        variante.setEliminado(true);
-        varianteRepository.save(variante);
+    public void delete(@PathVariable Long productoId, @PathVariable Long id){
+       varianteService.eliminar(productoId, id);
     }
-
 }

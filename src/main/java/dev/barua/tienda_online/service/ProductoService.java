@@ -30,11 +30,6 @@ public class ProductoService {
                         HttpStatus.NOT_FOUND, "Producto no encontrado"));
     }
 
-    public void eliminar(Long id){
-        Producto producto = buscarPorId(id);
-        producto.setEliminado(true);
-        productoRepository.save(producto);
-    }
 
     private Categoria buscarCategoria(Long id){
         return categoriaRepository.findById(id)
@@ -62,5 +57,11 @@ public class ProductoService {
         producto.setImagen(request.imagen());
         producto.setCategoria(categoria);
         return productoRepository.save(producto);
+    }
+
+    public void eliminar(Long id){
+        Producto producto = buscarPorId(id);
+        producto.setEliminado(true);
+        productoRepository.save(producto);
     }
 }
