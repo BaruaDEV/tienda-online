@@ -1,6 +1,7 @@
 package dev.barua.tienda_online.exception;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +29,13 @@ public class GlobalExceptionHandler {
             campos.put(campo.getField(), campo.getDefaultMessage());
         }
         ErrorResponse error = new ErrorResponse(400, "Hay datos invalidos", campos);
+        return ResponseEntity.badRequest().body(error);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> manejarJson(HttpMessageNotReadableException ex) {
+        ErrorResponse error = new ErrorResponse(
+                400, "El JSON está mal escrito o tiene un valor inválido", Map.of());
         return ResponseEntity.badRequest().body(error);
     }
 }

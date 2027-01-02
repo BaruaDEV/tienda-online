@@ -3,6 +3,7 @@ package dev.barua.tienda_online.service;
 import dev.barua.tienda_online.dto.ItemPedidoRequest;
 import dev.barua.tienda_online.dto.PedidoRequest;
 import dev.barua.tienda_online.entity.DetallePedido;
+import dev.barua.tienda_online.entity.EstadoPedido;
 import dev.barua.tienda_online.entity.Pedido;
 import dev.barua.tienda_online.entity.Variante;
 import dev.barua.tienda_online.repository.PedidoRepository;
@@ -23,6 +24,14 @@ public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final VarianteRepository varianteRepository;
+
+    public List<Pedido> listar(){return pedidoRepository.findAllByOrderByCreatedAtDesc();}
+
+    public Pedido buscarPorId(Long id){
+        return pedidoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pedido no encontrado"));
+    }
 
     @Transactional
     public Pedido crear(PedidoRequest request){
@@ -68,4 +77,26 @@ public class PedidoService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Variante no encontrada"));
     }
+
+    @Transactional
+    public Pedido cambiarEstado(Long id, EstadoPedido nuevo){
+        Pedido pedido = pedidoRepository.findByIdAndEliminadoFalse(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Pedido  no encontrado"));
+
+        if (!pedido.getEstado().puedePasarA(nuevo)){
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Un pedido " + pedido.getEstado() + " no puede pasar a: " + nuevo);
+        }
+
+        if (nuevo == EstadoPedido.CANCELADO){
+            for (DetallePedido d : pedido.getDetalles()){
+                varianteRepository.devolverStock(
+                        d.getVariante().getId(), d.getCantidad());
+            }
+        }
+        pedido.setEstado(nuevo);
+        return pedidoRepository.save(pedido);
+    }
+
 }
